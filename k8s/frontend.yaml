@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pawmatch-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pawmatch-frontend
+  template:
+    metadata:
+      labels:
+        app: pawmatch-frontend
+    spec:
+      containers:
+        - name: pawmatch-frontend
+          image: react-app:dev
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pawmatch-frontend-service
+spec:
+  selector:
+    app: pawmatch-frontend
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080
+  type: NodePort

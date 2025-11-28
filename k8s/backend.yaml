@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pawmatch-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pawmatch-backend
+  template:
+    metadata:
+      labels:
+        app: pawmatch-backend
+    spec:
+      containers:
+        - name: pawmatch-backend
+          image: pawmatch-backend:latest
+          imagePullPolicy: Never
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://mysql:3306/pawmatch_db"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "root"
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: mysql-root-password
+          ports:
+            - containerPort: 8081
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pawmatch-backend-service
+spec:
+  selector:
+    app: pawmatch-backend
+  ports:
+    - port: 8081
+      targetPort: 8081
+  type: ClusterIP
